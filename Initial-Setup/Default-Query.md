@@ -53,3 +53,18 @@ max by (instance, name) (changes(windows_service_state{site="SITE-NAME", state="
 
 # Any collector that is failing
 windows_exporter_collector_success{site="SITE-NAME"} == 0
+
+
+# Several services at once, one result each
+max by (name) (windows_service_state{site="SITE-NAME", name=~"DHCPServer|WDSServer", state="running"})
+
+# Partial match (everything starting with InVentry)
+max by (name) (windows_service_state{site="SITE-NAME", name=~"InVentry.*", state="running"})
+
+# Ignore upper and lower case
+max by (name) (windows_service_state{site="SITE-NAME", name=~"(?i)dhcpserver", state="running"})
+
+# Find it by the friendly display name instead
+max by (instance, name) (windows_service_state{site="SITE-NAME", state="running"})
+  * on (instance, name) group_left (display_name)
+max by (instance, name, display_name) (windows_service_info{site="SITE-NAME", display_name=~"(?i).*data gateway.*"})
